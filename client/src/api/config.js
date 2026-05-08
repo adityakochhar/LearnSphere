@@ -3,17 +3,7 @@ import axios from 'axios';
 // Auto-detect protocol: In development, prefer HTTP to avoid certificate issues
 // In production, use the same protocol as the frontend
 const getApiBaseUrl = () => {
-  // Check if we're in browser environment
-  if (typeof window !== 'undefined') {
-    // Use the same protocol as the frontend by default to avoid mixed-content warnings
-    const isHttps = window.location.protocol === 'https:';
-    const apiPort = isHttps ? 4430 : 5000;
-    const apiProtocol = isHttps ? 'https:' : 'http:';
-
-    return `${apiProtocol}//${window.location.hostname}:${apiPort}/api`;
-  }
-  // Fallback for SSR or Node.js environments
-  return 'http://localhost:5000/api';
+  return import.meta.env.VITE_API_URL || 'https://learnsphere-backend-5ogw.onrender.com/api';
 };
 
 export const API_BASE_URL = getApiBaseUrl();

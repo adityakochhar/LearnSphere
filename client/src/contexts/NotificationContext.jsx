@@ -10,12 +10,8 @@ export const NotificationProvider = ({ children }) => {
     const [socket, setSocket] = useState(null);
 
     useEffect(() => {
-        // Use the same protocol/host as the frontend to avoid mixed-content issues
-        const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
-        const isDevelopment = process.env.NODE_ENV !== 'production';
-        const serverPort = isHttps ? 4430 : 5000;
-        const protocol = isHttps ? 'https' : 'http';
-        const serverUrl = `${protocol}://${window.location.hostname}:${serverPort}`;
+        // Use the live Render URL for WebSockets
+        const serverUrl = import.meta.env.VITE_SOCKET_URL || 'https://learnsphere-backend-5ogw.onrender.com';
 
         console.log(`🔌 Connecting to WebSocket server: ${serverUrl}`);
 
@@ -26,7 +22,7 @@ export const NotificationProvider = ({ children }) => {
             reconnectionDelayMax: 5000,
             reconnectionAttempts: Infinity, // Keep trying to reconnect
             transports: ['polling', 'websocket'], // Try polling first (more reliable), then websocket
-            secure: isHttps,
+            secure: true,
             // rejectUnauthorized left false only for development when necessary. If your CA is trusted,
             // set to true. We'll set to false only if running in development and the cert is self-signed.
             rejectUnauthorized: process.env.NODE_ENV === 'development' ? false : true,
