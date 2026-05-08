@@ -1,21 +1,20 @@
 import axios from 'axios';
 
-/** Backend origin (no /api). Local dev uses split Vite + Express ports; production uses same host as the page. */
-export const getBackendOrigin = () => {
-  if (typeof window === 'undefined') {
-    return 'http://localhost:5000';
-  }
-  const host = window.location.hostname;
-  if (host === 'localhost' || host === '127.0.0.1') {
+// Auto-detect protocol: In development, prefer HTTP to avoid certificate issues
+// In production, use the same protocol as the frontend
+const getApiBaseUrl = () => {
+  // Check if we're in browser environment
+  if (typeof window !== 'undefined') {
+    // Use the same protocol as the frontend by default to avoid mixed-content warnings
     const isHttps = window.location.protocol === 'https:';
     const apiPort = isHttps ? 4430 : 5000;
     const apiProtocol = isHttps ? 'https:' : 'http:';
-    return `${apiProtocol}//${host}:${apiPort}`;
-  }
-  return window.location.origin;
-};
 
-const getApiBaseUrl = () => `${getBackendOrigin()}/api`;
+    return `${apiProtocol}//${window.location.hostname}:${apiPort}/api`;
+  }
+  // Fallback for SSR or Node.js environments
+  return 'http://localhost:5000/api';
+};
 
 export const API_BASE_URL = getApiBaseUrl();
 

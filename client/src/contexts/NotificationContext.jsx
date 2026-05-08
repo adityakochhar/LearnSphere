@@ -2,7 +2,6 @@
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import io from 'socket.io-client';
-import { getBackendOrigin } from '../api/config.js';
 
 const NotificationContext = createContext();
 
@@ -12,8 +11,11 @@ export const NotificationProvider = ({ children }) => {
 
     useEffect(() => {
         // Use the same protocol/host as the frontend to avoid mixed-content issues
-        const serverUrl = getBackendOrigin();
         const isHttps = typeof window !== 'undefined' && window.location.protocol === 'https:';
+        const isDevelopment = process.env.NODE_ENV !== 'production';
+        const serverPort = isHttps ? 4430 : 5000;
+        const protocol = isHttps ? 'https' : 'http';
+        const serverUrl = `${protocol}://${window.location.hostname}:${serverPort}`;
 
         console.log(`🔌 Connecting to WebSocket server: ${serverUrl}`);
 
