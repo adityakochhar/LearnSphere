@@ -1,0 +1,16 @@
+# Render Blueprint — set secrets in the dashboard: MONGO_URI, JWT_SECRET, REDIS_URL, etc.
+# https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: learnsphere
+    runtime: node
+    plan: free
+    buildCommand: cd client && npm ci && npm run build && cd ../server && npm ci
+    startCommand: cd server && node server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      # Add in the Render UI (do not commit real values):
+      # MONGO_URI, JWT_SECRET, REDIS_URL
+      # Optional: SENDGRID_API_KEY, SENDGRID_VERIFIED_SENDER, CONTACT_EMAIL
+      # If frontend is on a different URL: CLIENT_URL, CLIENT_URL_ONLY
