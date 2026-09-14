@@ -22,7 +22,7 @@ const generateToken = (id, role, rememberMe = false) => {
 // @route   POST /api/auth/register
 // @access  Public
 export const registerUser = async (req, res) => {
-    const { username, email, password, role } = req.body;
+    const { username, email, password } = req.body;
 
     try {
         let user = await User.findOne({ email });
@@ -39,7 +39,9 @@ export const registerUser = async (req, res) => {
             username,
             email,
             password: hashedPassword,
-            role: role || "user", // Default to 'user'
+            // Role is never read from the request body. Admins are provisioned
+            // out-of-band by seed.js, which takes credentials from the environment.
+            role: "user",
         });
 
         res.status(201).json({

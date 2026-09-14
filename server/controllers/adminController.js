@@ -1,3 +1,4 @@
+import User from '../models/User.js';
 import Subject from '../models/Subject.js';
 import Content from '../models/Content.js';
 import Branch from '../models/Branch.js'; // 💡 NEW: Import the Branch model
@@ -242,5 +243,68 @@ export const updateSubjectProgress = async (req, res) => {
 
     } catch (error) {
         res.status(500).json({ message: 'Server error updating progress', error: error.message });
+    }
+};
+// --- User Role Management -------------------------------------------------
+// The first admin is provisioned out-of-band by seed.js using credentials from
+// the environment. Every admin after that is promoted here by an existing admin,
+// so the role is never something a client can ask for at registration.
+
+// @desc    List all users (for the role management screen)
+// @route   GET /api/admin/users
+// @access  Private/Admin
+export const listUsers = async (req, res) => {
+    try {
+        const users = await User.find()
+            .select('-password')
+            .sort({ createdAt: -1 });
+        res.status(200).json(users);
+    } catch (error) {
+        res.status(500).json({ message: 'Server error listing users', error: error.message });
+    }
+};
+
+// @desc    Promote a user to admin, or demote an admin back to user
+// @route   PUT /api/admin/users/:id/role
+// @access  Private/Admin
+export const updateUserRole = async (req, res) => {
+    const { id } = req.params;
+    const { role } = req.body;
+
+    if (!['user', 'admin'].includes(role)) {
+        return res.status(400).json({ message: "Role must be either 'user' or 'admin'" });
+    }
+
+    // An admin must not be able to demote themselves — that is how a system ends
+    // up with zero admins and no way back in.
+    if (id === req.user.id && role !== 'admin') {
+        return res.status(400).json({ message: 'You cannot remove your own admin role' });
+    }
+
+    try {
+        const target = await User.findById(id);
+        if (!target) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        // Second guard: never let the last remaining admin be demoted.
+        if (target.role === 'admin' && role === 'user') {
+            const adminCount = await User.countDocuments({ role: 'admin' });
+            if (adminCount <= 1) {
+                return res.status(400).json({ message: 'Cannot demote the last remaining admin' });
+            }
+        }
+
+        target.role = role;
+        await target.save();
+
+        res.status(200).json({
+            _id: target._id,
+            username: target.username,
+            email: target.email,
+            role: target.role,
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Server error updating role', error: error.message });
     }
 };

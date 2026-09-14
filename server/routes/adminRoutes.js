@@ -9,7 +9,9 @@ import {
     // 💡 NEW IMPORTS: Branch management functions
     createBranch,
     getAllBranches,
-    deleteBranch 
+    deleteBranch,
+    listUsers,
+    updateUserRole
 } from '../controllers/adminController.js';
 
 const router = Router();
@@ -31,5 +33,12 @@ router.route('/branches') // GET /api/admin/branches
 
 router.route('/branches/:id') // DELETE /api/admin/branches/:id
     .delete(protect, admin, deleteBranch); // Delete branch (and cascade subjects/content)
+
+// --- USER ROLE MANAGEMENT ---
+router.route('/users')
+    .get(protect, admin, listUsers);          // List every user with their role
+
+router.route('/users/:id/role')
+    .put(protect, admin, updateUserRole);     // Promote to admin / demote to user
 
 export default router;

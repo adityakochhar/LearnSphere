@@ -4,8 +4,10 @@ import redis from '../config/redis.js';
 
 // Middleware to check Redis cache before hitting MongoDB
 export const cacheContent = (key) => async (req, res, next) => {
-    // Graceful check: If Redis ever disconnects, skip caching
-    if (!redis) {
+    // Graceful check: If Redis ever disconnects, skip caching.
+    // The client object always exists, so checking `redis` alone is not enough —
+    // without the status check a dead Redis makes every request wait out 20 retries.
+    if (!redis || redis.status !== 'ready') {
         // console.log(`[Cache Skip] Redis not available.`);
         return next();
     }
